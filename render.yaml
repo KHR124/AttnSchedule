@@ -4,6 +4,8 @@ services:
 
     runtime: python
 
-    buildCommand: pip install -r requirements.txt
+    rootDir: My WebApp Attendent
 
-    startCommand: gunicorn app:app
+    buildCommand: pip install -r attendance_web_app/requirements.txt
+
+    startCommand: gunicorn --chdir attendance_web_app app:app
