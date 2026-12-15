@@ -35,3 +35,17 @@ the environment variable after the migration.
 
 Do not use the external URL for the deployed web service; use Render's
 internal URL there. Never commit either URL or share it publicly.
+
+## Recover administrator access
+
+If the hosted sign-in page reports invalid credentials, run the reset utility
+from the web service's Render Shell so it uses that service's `DATABASE_URL`:
+
+```text
+python attendance_web_app/reset_admin.py
+```
+
+Enter the existing administrator username and the new password when prompted.
+The password is entered privately and is not included in the command. If the
+account is disabled, the utility asks before reactivating it. Do not run this
+against a local SQLite database when you intend to reset the hosted account.
