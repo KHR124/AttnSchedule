@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set form_data = form_data or {} %}
+{% set is_new = is_new|default(false) %}
+<h1>{% if is_new %}Add Location{% else %}Edit Location{% endif %}</h1>
+
+<form method="post"
+      action="{{ url_for('add_location') if is_new else url_for('edit_location', location_code=row.code) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label" for="location-code">Location code (LC)</label>
+            <input class="form-control" id="location-code" name="code"
+                   value="{{ form_data.get('code', row.code if row else '') }}"
+                   maxlength="20" required>
+        </div>
+        <div class="col-md-8">
+            <label class="form-label" for="location-name">Location name</label>
+            <input class="form-control" id="location-name" name="name"
+                   value="{{ form_data.get('name', row.name if row else '') }}"
+                   maxlength="100" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="location-start-date">Location start date</label>
+            <input class="form-control" id="location-start-date" name="start_date"
+                   type="date"
+                   value="{{ form_data.get('start_date', (row.start_date if row else '') or '') }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="location-end-date">End contract date</label>
+            <input class="form-control" id="location-end-date" name="end_contract_date"
+                   type="date"
+                   value="{{ form_data.get('end_contract_date', (row.end_contract_date if row else '') or '') }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Shifts</label>
+            <div class="d-flex flex-wrap gap-3 mt-2">
+                {% set selected_shifts = form_data.get('shifts', (row.shifts.split(',') if row and row.shifts else [])) %}
+                {% for shift in ['A', 'B', 'C'] %}
+                    <div class="form-check">
+                        <input class="form-check-input" id="location-shift-{{ shift }}"
+                               name="shifts" type="checkbox" value="{{ shift }}"
+                               {% if shift in selected_shifts %}checked{% endif %}>
+                        <label class="form-check-label" for="location-shift-{{ shift }}">Shift {{ shift }}</label>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="contract-staff">Amount contract staff</label>
+            <input class="form-control" id="contract-staff" name="contract_staff_amount"
+                   type="number" min="0" step="1"
+                   value="{{ form_data.get('contract_staff_amount', row.contract_staff_amount if row else 0) }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="staff-variance">Over / missing staff</label>
+            <input class="form-control" id="staff-variance" name="staff_variance"
+                   type="number" step="1"
+                   value="{{ form_data.get('staff_variance', row.staff_variance if row else 0) }}">
+            <div class="form-text">
+                Positive = over staffing. Negative = missing staffing. Zero = balanced.
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-success" type="submit">
+            {% if is_new %}Add Location{% else %}Save Changes{% endif %}
+        </button>
+        <a class="btn btn-secondary" href="{{ url_for('location') }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

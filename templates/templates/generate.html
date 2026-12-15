@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Report</h1>
+<p>Choose an inclusive date range to preview and export attendance data.</p>
+
+<form class="row g-3 align-items-end mb-3"
+      method="get" action="{{ url_for('generate_page') }}">
+    <div class="col-sm-4 col-md-3">
+        <label class="form-label" for="start-date">Start date</label>
+        <input class="form-control" id="start-date" name="start_date"
+               type="date" value="{{ start_date_value }}" required>
+    </div>
+    <div class="col-sm-4 col-md-3">
+        <label class="form-label" for="end-date">End date</label>
+        <input class="form-control" id="end-date" name="end_date"
+               type="date" value="{{ end_date_value }}" required>
+    </div>
+    <input type="hidden" name="per_page" value="{{ page_size }}">
+    <input type="hidden" name="section" value="{{ report_section }}">
+    {% if report_section == "location" and selected_location_code %}
+        <input type="hidden" name="location_code" value="{{ selected_location_code }}">
+    {% endif %}
+    <div class="col-sm-4 col-md-3">
+        <button class="btn btn-outline-primary" type="submit">Filter</button>
+    </div>
+</form>
+
+<ul class="nav nav-tabs mb-4" aria-label="Report sections">
+    <li class="nav-item">
+        <a class="nav-link{{ ' active' if report_section == 'total' else '' }}"
+           href="{{ url_for('generate_page', section='total', start_date=start_date_value, end_date=end_date_value, per_page=page_size, seed=report_seed) }}"
+           {% if report_section == 'total' %}aria-current="page"{% endif %}>Total Report</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{{ ' active' if report_section == 'location' else '' }}"
+           href="{{ url_for('generate_page', section='location', start_date=start_date_value, end_date=end_date_value, per_page=page_size, seed=report_seed, location_code=selected_location_code) }}"
+           {% if report_section == 'location' %}aria-current="page"{% endif %}>Report by Location</a>
+    </li>
+</ul>
+
+{% if not has_access(current_user, "Report", "edit") %}
+    <p class="text-muted">You have view-only access to this report.</p>
+{% endif %}
+
+{% if report_error %}
+    <div class="alert alert-danger">{{ report_error }}</div>
+{% endif %}
+
+{% if report_section == "total" %}
+    <h2 class="h4">Total Report</h2>
+    <p>Export attendance data for all staff.</p>
+    {% if has_access(current_user, "Report", "edit") %}
+        <form method="post" action="{{ url_for('generate_excel') }}" class="mb-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="report_type" value="total">
+            <input type="hidden" name="start_date" value="{{ start_date_value }}">
+            <input type="hidden" name="end_date" value="{{ end_date_value }}">
+            <input type="hidden" name="seed" value="{{ report_seed }}">
+            <button class="btn btn-primary" type="submit">Export Total Report</button>
+        </form>
+    {% endif %}
+{% elif report_section == "location" %}
+    <h2 class="h4">Report by Location</h2>
+    <p>Choose a location to preview attendance for staff assigned to it.</p>
+    {% if locations %}
+        <form class="row g-3 align-items-end mb-4"
+              method="get" action="{{ url_for('generate_page') }}">
+            <input type="hidden" name="section" value="location">
+            <input type="hidden" name="start_date" value="{{ start_date_value }}">
+            <input type="hidden" name="end_date" value="{{ end_date_value }}">
+            <input type="hidden" name="per_page" value="{{ page_size }}">
+            <input type="hidden" name="seed" value="{{ report_seed }}">
+            <div class="col-md-6">
+                <label class="form-label" for="report-location">Location</label>
+                <select class="form-select" id="report-location"
+                        name="location_code" required>
+                    <option value="">Choose a location</option>
+                    {% for location in locations %}
+                        <option value="{{ location.code }}"
+                                {% if selected_location_code == location.code %}selected{% endif %}>
+                            {{ location.code }} - {{ location.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-outline-primary" type="submit">View Report</button>
+            </div>
+        </form>
+
+        {% if selected_location_code and has_access(current_user, "Report", "edit") %}
+            <form method="post" action="{{ url_for('generate_excel') }}" class="mb-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="report_type" value="location">
+                <input type="hidden" name="location_code" value="{{ selected_location_code }}">
+                <input type="hidden" name="start_date" value="{{ start_date_value }}">
+                <input type="hidden" name="end_date" value="{{ end_date_value }}">
+                <input type="hidden" name="seed" value="{{ report_seed }}">
+                <button class="btn btn-primary" type="submit">Export Location Report</button>
+            </form>
+        {% endif %}
+    {% else %}
+        <p class="text-muted">No active locations are available.</p>
+    {% endif %}
+{% endif %}
+
+{% if (report_section == "total" or selected_location_code) and not report_error %}
+    <h3 class="h5">
+        {% if report_section == "location" %}
+            Location report preview
+        {% else %}
+            Attendance data preview
+        {% endif %}
+    </h3>
+    {% if report_section == "location" %}
+        <p class="text-muted">Location: {{ selected_location_code }}</p>
+    {% endif %}
+    <p class="text-muted">
+        Showing {{ shown_start }}-{{ shown_end }} of {{ total_rows }} rows
+        {% if total_pages %}(page {{ page_number }} of {{ total_pages }}){% endif %}
+    </p>
+
+    {% if preview_rows %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm">
+                <thead>
+                    <tr>
+                        {% for header in report_headers %}
+                            <th>{{ header }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in preview_rows %}
+                        <tr>
+                            {% for value in row %}
+                                <td>{{ value }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted">No attendance rows found for this date range.</p>
+    {% endif %}
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3">
+        <form class="d-flex align-items-center gap-2"
+              method="get" action="{{ url_for('generate_page') }}">
+            <input type="hidden" name="start_date" value="{{ start_date_value }}">
+            <input type="hidden" name="end_date" value="{{ end_date_value }}">
+            <input type="hidden" name="section" value="{{ report_section }}">
+            {% if report_section == "location" %}
+                <input type="hidden" name="location_code" value="{{ selected_location_code }}">
+            {% endif %}
+            <input type="hidden" name="page" value="1">
+            <input type="hidden" name="seed" value="{{ report_seed }}">
+            <label class="form-label mb-0" for="page-size">Rows per page</label>
+            <select class="form-select" id="page-size" name="per_page">
+                {% for option in page_size_options %}
+                    <option value="{{ option }}"
+                            {% if option == page_size %}selected{% endif %}>
+                        {{ option }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-outline-secondary" type="submit">Apply</button>
+        </form>
+
+        {% if total_rows > 0 %}
+            <nav aria-label="Report pages">
+                <ul class="pagination mb-0">
+                    <li class="page-item {% if page_number <= 1 %}disabled{% endif %}">
+                        {% if page_number > 1 %}
+                            <a class="page-link"
+                               href="{{ url_for('generate_page', section=report_section, start_date=start_date_value, end_date=end_date_value, per_page=page_size, page=page_number - 1, seed=report_seed, location_code=selected_location_code) }}">Previous</a>
+                        {% else %}
+                            <span class="page-link">Previous</span>
+                        {% endif %}
+                    </li>
+                    {% for page_item in page_numbers %}
+                        {% if page_item is none %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% else %}
+                            <li class="page-item {% if page_item == page_number %}active{% endif %}">
+                                <a class="page-link"
+                                   href="{{ url_for('generate_page', section=report_section, start_date=start_date_value, end_date=end_date_value, per_page=page_size, page=page_item, seed=report_seed, location_code=selected_location_code) }}">{{ page_item }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {% if page_number >= total_pages %}disabled{% endif %}">
+                        {% if page_number < total_pages %}
+                            <a class="page-link"
+                               href="{{ url_for('generate_page', section=report_section, start_date=start_date_value, end_date=end_date_value, per_page=page_size, page=page_number + 1, seed=report_seed, location_code=selected_location_code) }}">Next</a>
+                        {% else %}
+                            <span class="page-link">Next</span>
+                        {% endif %}
+                    </li>
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+{% elif report_section == "location" and not report_error %}
+    <p class="text-muted">Choose a location and select View Report to see its attendance rows.</p>
+{% endif %}
+{% endblock %}
