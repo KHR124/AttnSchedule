@@ -6,7 +6,8 @@
 <h1>{% if is_new %}Add Staff Details{% else %}Edit Staff Details{% endif %}</h1>
 
 <form method="post"
-      action="{{ url_for('add_staff') if is_new else url_for('edit_staff', staff_id=row.id) }}">
+      action="{{ url_for('add_staff') if is_new else url_for('edit_staff', staff_id=row.id) }}"
+      data-draft-user="{{ current_user.id }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <div class="row g-3">

@@ -15,7 +15,8 @@
 </section>
 
 <form method="post"
-      action="{{ url_for('deactivate_location', location_code=row.code) }}">
+      action="{{ url_for('deactivate_location', location_code=row.code) }}"
+      data-draft-user="{{ current_user.id }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="mb-3">
         <label class="form-label" for="end-contract-date">End contract date</label>

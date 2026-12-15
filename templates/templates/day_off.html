@@ -64,7 +64,8 @@
 
         {% if has_access(current_user, "day_off", "edit") %}
         <form method="post"
-              action="{{ url_for('edit_monthly_day_off', rule_id=monthly_edit_rule.id) if monthly_edit_rule else url_for('add_monthly_day_off') }}">
+              action="{{ url_for('edit_monthly_day_off', rule_id=monthly_edit_rule.id) if monthly_edit_rule else url_for('add_monthly_day_off') }}"
+              data-draft-user="{{ current_user.id }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="replace_existing"
                    value="{{ '1' if monthly_duplicate_confirm else '0' }}">
@@ -141,7 +142,8 @@
 
         {% if has_access(current_user, "day_off", "edit") %}
         <form method="post"
-              action="{{ url_for('edit_day_off', record_id=editing_row.id) if editing_row else url_for('add_day_off') }}">
+              action="{{ url_for('edit_day_off', record_id=editing_row.id) if editing_row else url_for('add_day_off') }}"
+              data-draft-user="{{ current_user.id }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="replace_existing"
                    value="{{ '1' if duplicate_confirm else '0' }}">

@@ -20,7 +20,8 @@
         <section class="card shadow-sm">
             <div class="card-body">
                 <form method="post"
-                      action="{{ url_for('edit_day_off', record_id=row.id) }}">
+                      action="{{ url_for('edit_day_off', record_id=row.id) }}"
+                      data-draft-user="{{ current_user.id }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="replace_existing"
                            value="{{ '1' if duplicate_confirm else '0' }}">
