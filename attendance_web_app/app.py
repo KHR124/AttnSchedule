@@ -286,7 +286,11 @@ with app.app_context():
             "Set both ADMIN_USERNAME and ADMIN_PASSWORD to create the "
             "initial administrator."
         )
-    if admin_username and admin_password and User.query.count() == 0:
+    if (
+        admin_username
+        and admin_password
+        and User.query.filter_by(is_admin=True).first() is None
+    ):
         normalized_username = admin_username.strip().lower()
         if not re.fullmatch(r"[a-z0-9_-]{3,40}", normalized_username):
             raise RuntimeError(
@@ -1042,14 +1046,14 @@ def add_late():
     try:
         minutes = int(request.form["minutes"])
     except (KeyError, ValueError):
-        flash("Minutes must be a whole number")
+        flash("Minutes must be a whole number", "error")
         return redirect("/late")
 
     if minutes < 0:
-        flash("Minutes cannot be negative")
+        flash("Minutes cannot be negative", "error")
         return redirect("/late")
     if not db.session.get(Staff, staff_id):
-        flash("Staff ID does not exist")
+        flash("Staff ID does not exist", "error")
         return redirect("/late")
 
     row = TotalLate()
@@ -1059,6 +1063,7 @@ def add_late():
     db.session.add(row)
     db.session.commit()
 
+    flash("Late minutes added successfully.", "success")
     return redirect("/late")
 
 @app.route("/leave")
@@ -1081,13 +1086,13 @@ def add_leave():
     leave_type = request.form["leave_type"].strip().upper()
 
     if not db.session.get(Staff, staff_id):
-        flash("Staff ID does not exist")
+        flash("Staff ID does not exist", "error")
         return redirect("/leave")
     if not leave_date:
-        flash("Leave date is required")
+        flash("Leave date is required", "error")
         return redirect("/leave")
     if leave_type not in {"ABSENT", "FIRST_HALF", "SECOND_HALF"}:
-        flash("Invalid leave type")
+        flash("Invalid leave type", "error")
         return redirect("/leave")
 
     row = LeaveRecord()
@@ -1098,6 +1103,7 @@ def add_leave():
     db.session.add(row)
     db.session.commit()
 
+    flash("Leave record added successfully.", "success")
     return redirect("/leave")
 
 
