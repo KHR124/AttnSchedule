@@ -1,159 +1,91 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>{{ "Deactivated Locations" if section == "deactivated" else "Active Locations" }}</h2>
-
-<ul class="nav nav-tabs mb-4" aria-label="Location sections">
-    <li class="nav-item">
-        <a class="nav-link{{ ' active' if section == 'active' else '' }}"
-           href="{{ url_for('location', section='active') }}"
-           {% if section == 'active' %}aria-current="page"{% endif %}>Active Locations</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link{{ ' active' if section == 'deactivated' else '' }}"
-           href="{{ url_for('location', section='deactivated') }}"
-           {% if section == 'deactivated' %}aria-current="page"{% endif %}>Deactivated Locations</a>
-    </li>
-</ul>
-
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-    <form class="d-flex flex-wrap align-items-end gap-2"
-          method="get" action="{{ url_for('location') }}">
-        <input type="hidden" name="section" value="{{ section }}">
-        <div>
-            <label class="form-label" for="location-search">Search by location code or name</label>
-            <input class="form-control" id="location-search" name="q"
-                   value="{{ search_query }}" maxlength="100"
-                   placeholder="Enter code or name">
-        </div>
-        <button class="btn btn-outline-primary" type="submit">Search</button>
-        {% if search_query %}
-            <a class="btn btn-outline-secondary"
-               href="{{ url_for('location', section=section) }}">Clear</a>
-        {% endif %}
-    </form>
-
-    {% if has_access(current_user, "location", "edit") %}
-        <a class="btn btn-success" href="{{ url_for('add_location') }}">Add Location</a>
-    {% endif %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1>{{ row.name }}</h1>
+        <p class="text-muted mb-0">Location code: {{ row.code }}</p>
+    </div>
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('location', section='active' if row.is_active else 'deactivated') }}">
+        Back to Locations
+    </a>
 </div>
 
 <div class="table-responsive">
     <table class="table table-bordered align-middle">
-        <thead>
-            <tr>
-                <th>Numer</th>
-                <th>LC</th>
-                <th>Location name</th>
-                <th>Location start date</th>
-                <th>End contract date</th>
-                <th>Shift</th>
-                <th>Amount contract staff</th>
-                <th>Over / Missing staff</th>
-                <th>Action</th>
-            </tr>
-        </thead>
         <tbody>
-            {% for row in rows %}
-                <tr>
-                    <td>{{ (page_number - 1) * page_size + loop.index }}</td>
-                    <td>{{ row.code }}</td>
-                    <td>{{ row.name }}</td>
-                    <td>{{ row.start_date or "-" }}</td>
-                    <td>{{ row.end_contract_date or "-" }}</td>
-                    <td>
-                        {% for shift in row.shifts.split(',') if row.shifts %}
-                            <span class="badge text-bg-secondary">{{ shift }}</span>
-                        {% else %}
-                            -
-                        {% endfor %}
-                    </td>
-                    <td>{{ row.contract_staff_amount }}</td>
-                    <td>
-                        {% if row.staff_variance > 0 %}
-                            <span class="badge text-bg-warning">Over {{ row.staff_variance }}</span>
-                        {% elif row.staff_variance < 0 %}
-                            <span class="badge text-bg-danger">Missing {{ row.staff_variance | abs }}</span>
-                        {% else %}
-                            <span class="badge text-bg-success">Balanced</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a class="btn btn-info btn-sm"
-                               href="{{ url_for('view_location', location_code=row.code) }}">View</a>
-                            {% if has_access(current_user, "location", "edit") %}
-                                <a class="btn btn-primary btn-sm"
-                                   href="{{ url_for('edit_location', location_code=row.code) }}">Edit</a>
-                                {% if section == "active" %}
-                                    <a class="btn btn-warning btn-sm"
-                                       href="{{ url_for('deactivate_location', location_code=row.code) }}">Deactivate</a>
-                                {% else %}
-                                    <span class="badge text-bg-secondary align-self-center">Deactivated</span>
-                                {% endif %}
-                            {% endif %}
-                        </div>
-                    </td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td colspan="9"
-                        class="text-center text-muted">
-                        {% if search_performed %}
-                            No {{ section }} locations matched your search.
-                        {% else %}
-                            No {{ section }} locations found.
-                        {% endif %}
-                    </td>
-                </tr>
-            {% endfor %}
+            <tr>
+                <th scope="row">Location start date</th>
+                <td>{{ row.start_date or "-" }}</td>
+                <th scope="row">End contract date</th>
+                <td>{{ row.end_contract_date or "-" }}</td>
+            </tr>
+            <tr>
+                <th scope="row">Enabled shifts</th>
+                <td>
+                    <span class="badge {{ 'text-bg-success' if row.is_active else 'text-bg-secondary' }}">
+                        {{ "Active" if row.is_active else "Deactivated" }}
+                    </span>
+                    {% for shift in row.shifts.split(',') if row.shifts %}
+                        <span class="badge text-bg-secondary">{{ shift }}</span>
+                    {% else %}
+                        -
+                    {% endfor %}
+                </td>
+                <th scope="row">Contract staff amount</th>
+                <td>{{ row.contract_staff_amount }}</td>
+            </tr>
+            <tr>
+                <th scope="row">Over / Missing staff</th>
+                <td colspan="3">
+                    {% if row.staff_variance > 0 %}
+                        <span class="badge text-bg-warning">Over {{ row.staff_variance }}</span>
+                    {% elif row.staff_variance < 0 %}
+                        <span class="badge text-bg-danger">Missing {{ row.staff_variance | abs }}</span>
+                    {% else %}
+                        <span class="badge text-bg-success">Balanced</span>
+                    {% endif %}
+                </td>
+            </tr>
         </tbody>
     </table>
 </div>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3">
-    <form class="d-flex align-items-center gap-2"
-          method="get" action="{{ url_for('location') }}">
-        <input type="hidden" name="section" value="{{ section }}">
-        <input type="hidden" name="q" value="{{ search_query }}">
-        <input type="hidden" name="page" value="1">
-        <label class="form-label mb-0" for="location-page-size">Rows per page</label>
-        <select class="form-select" id="location-page-size" name="per_page">
-            {% for option in page_size_options %}
-                <option value="{{ option }}" {% if option == page_size %}selected{% endif %}>{{ option }}</option>
-            {% endfor %}
-        </select>
-        <button class="btn btn-outline-secondary" type="submit">Apply</button>
-    </form>
-
-    {% if total_rows > 0 %}
-        <nav aria-label="Location pages">
-            <ul class="pagination mb-0">
-                <li class="page-item {% if page_number <= 1 %}disabled{% endif %}">
-                    {% if page_number > 1 %}
-                        <a class="page-link" href="{{ url_for('location', section=section, q=search_query, per_page=page_size, page=page_number - 1) }}">Previous</a>
+<div class="row g-3">
+    {% for shift in ['A', 'B', 'C'] %}
+        <div class="col-md-4">
+            <section class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Shift {{ shift }}</h2>
+                    <span class="badge text-bg-primary">{{ staff_by_shift[shift] | length }} staff</span>
+                </div>
+                <div class="card-body">
+                    {% if staff_by_shift[shift] %}
+                        <ul class="list-group list-group-flush">
+                            {% for staff_member in staff_by_shift[shift] %}
+                                <li class="list-group-item px-0">
+                                    <strong>{{ staff_member.id }}</strong>
+                                    <span class="ms-2">{{ staff_member.name }}</span>
+                                    <span class="ms-2">Gender: {{ staff_member.gender }}</span>
+                                    {% if staff_member.start_date %}
+                                        <span class="ms-2 text-primary">Start: {{ staff_member.start_date }}</span>
+                                    {% endif %}
+                                    {% if staff_member.stop_date %}
+                                        <span class="ms-2 text-danger">Stop: {{ staff_member.stop_date }}</span>
+                                    {% endif %}
+                                    {% if shift not in location_shifts %}
+                                        <span class="badge text-bg-danger ms-2">Shift not enabled</span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
                     {% else %}
-                        <span class="page-link">Previous</span>
+                        <p class="text-muted mb-0">No staff assigned to this shift.</p>
                     {% endif %}
-                </li>
-                {% for page_item in page_numbers %}
-                    {% if page_item is none %}
-                        <li class="page-item disabled"><span class="page-link">...</span></li>
-                    {% else %}
-                        <li class="page-item {% if page_item == page_number %}active{% endif %}">
-                            <a class="page-link" href="{{ url_for('location', section=section, q=search_query, per_page=page_size, page=page_item) }}">{{ page_item }}</a>
-                        </li>
-                    {% endif %}
-                {% endfor %}
-                <li class="page-item {% if page_number >= total_pages %}disabled{% endif %}">
-                    {% if page_number < total_pages %}
-                        <a class="page-link" href="{{ url_for('location', section=section, q=search_query, per_page=page_size, page=page_number + 1) }}">Next</a>
-                    {% else %}
-                        <span class="page-link">Next</span>
-                    {% endif %}
-                </li>
-            </ul>
-        </nav>
-    {% endif %}
+                </div>
+            </section>
+        </div>
+    {% endfor %}
 </div>
 {% endblock %}
