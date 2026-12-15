@@ -1,0 +1,12 @@
+# This file is used to configure the deployment of your web application.
+services:
+  - type: web
+    name: attendance-system
+
+    runtime: python
+
+    rootDir: My WebApp Attendent
+
+    buildCommand: pip install -r attendance_web_app/requirements.txt
+
+    startCommand: gunicorn --chdir attendance_web_app app:app
