@@ -25,15 +25,13 @@
         <div class="col-md-4">
             <label class="form-label" for="location-start-date">Location start date</label>
             <input class="form-control" id="location-start-date" name="start_date"
-                   type="text" placeholder="YYYY-MM-DD" maxlength="10"
-                   pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"
+                   type="date"
                    value="{{ form_data.get('start_date', (row.start_date if row else '') or '') }}">
         </div>
         <div class="col-md-4">
             <label class="form-label" for="location-end-date">End contract date</label>
             <input class="form-control" id="location-end-date" name="end_contract_date"
-                   type="text" placeholder="YYYY-MM-DD" maxlength="10"
-                   pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"
+                   type="date"
                    value="{{ form_data.get('end_contract_date', (row.end_contract_date if row else '') or '') }}">
         </div>
         <div class="col-md-4">

@@ -99,11 +99,8 @@
                     <input
                         id="monthly-start-date"
                         name="start_date"
-                        type="text"
+                        type="date"
                         class="form-control"
-                        placeholder="YYYY-MM-DD"
-                        maxlength="10"
-                        pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"
                         value="{{ monthly_start_date if monthly_duplicate_confirm else (monthly_edit_rule.start_date if monthly_edit_rule else '') }}"
                         required>
                 </div>
@@ -166,11 +163,8 @@
                     <input
                         id="day-off-date"
                         name="day_off_date"
-                        type="text"
+                        type="date"
                         class="form-control"
-                        placeholder="YYYY-MM-DD"
-                        maxlength="10"
-                        pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"
                         value="{{ form_day_off_date if duplicate_confirm else (editing_row.day_off_date if editing_row else '') }}"
                         required>
                 </div>

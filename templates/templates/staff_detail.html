@@ -52,15 +52,13 @@
         <div class="col-md-4">
             <label class="form-label" for="start-date">Start date</label>
             <input class="form-control" id="start-date" name="start_date"
-                   type="text" placeholder="YYYY-MM-DD" maxlength="10"
-                   pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"
+                   type="date"
                    value="{{ form_data.get('start_date', (row.start_date if row else '') or '') }}">
         </div>
         <div class="col-md-4">
             <label class="form-label" for="stop-date">Stop date</label>
             <input class="form-control" id="stop-date" name="stop_date"
-                   type="text" placeholder="YYYY-MM-DD" maxlength="10"
-                   pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"
+                   type="date"
                    value="{{ form_data.get('stop_date', (row.stop_date if row else '') or '') }}">
         </div>
     </div>
